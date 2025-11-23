@@ -2,6 +2,7 @@ import {Server} from "http";
 import mongoose from "mongoose";
 import app from "./app";
 import { envVars } from "./app/config/env";
+import { seedSuperAdmin } from "./app/utils/seedSuperAdmin";
  
 
 
@@ -11,7 +12,7 @@ const startServer = async () => {
     try{
         await mongoose.connect(envVars.DB_URL);
         console.log("Connected to DB!!")
-        server = app.listen(200, ()=>{
+        server = app.listen(envVars.PORT, ()=>{
             console.log(`Server is listening to port ${envVars.PORT}`);
         })
 
@@ -21,7 +22,10 @@ const startServer = async () => {
     }
 }
 
-startServer()
+(async ()=> {
+    await startServer()
+    await seedSuperAdmin()
+})()
 
 process.on("SIGTERM", ()=> {
     console.log("SIGTERM signal recieved... Server shutting down..");
